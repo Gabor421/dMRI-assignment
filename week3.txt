@@ -1,0 +1,14 @@
+
+tbss_1_preproc *.nii.gz
+
+tbss_2_reg -T						(-T: use the FMRIB58_FA template)
+
+tbss_3_postreg -S					(-S: skeleton is built from participants' mean FA map)
+
+tbss_4_prestats 0.2					(course recommends 0.3 for the threshold, that barely coverered the fornix)
+
+fslmaths $FSLDIR/data/atlases/JHU/JHU-ICBM-labels-1mm.nii.gz -thr 6 -uthr 6 -bin fornix_mask		(creates binarized fornix mask)
+
+fslmaths fornix_mask -mas stats/mean_FA_skeleton_mask fornix_skeleton_mask				(resticts mask to skeleton)
+
+fslmeants -i stats/all_FA_skeletonised -m fornix_skeleton_mask -o fornix_FA.txt				(writes mean FA values into txt file, order of values follows alphabetical participant order)
